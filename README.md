@@ -40,6 +40,7 @@ Other services like NewsBlur, FreshRSS, and Miniflux are fully supported with si
   - Use the `active` field to temporarily disable or re-enable an account.
   - After editing, reload the plugin inside KOReader to see your changes in the account list.
 - **`rssreader_local_defaults.sample.lua` → rename to `rssreader_local_defaults.lua`**: Contains the default local RSS bundles.
+  - These settings apply only to RSS feeds of type `"local"` that you defined in `rssreader_configuration.lua`. If you have no such feeds defined, you can reduce this file to an empty `accounts` declaration.
   - Add or remove any groups and feeds you like.
   - Update titles, descriptions, and URLs to match your interests.
   - Make sure the account keys (e.g., `"Sample"`, `"Local 2"`) match the `name` values defined in `rssreader_configuration.lua` so KOReader can link them.
