@@ -151,5 +151,6 @@ return {
         show_images_in_preview = true, -- show images in preview screen
         image_download_workers = 4, -- how many images to download at the same time (1 = one after the other)
         sanitized_save_path = nil, -- path to save sanitized links, if nil uses default_folder_on_save, then home folder
+        exclude_rss_articles_from_history = false, -- keep RSS articles out of KOReader history/"Recent" (e.g. ZenOS recent list)
     },
 }
