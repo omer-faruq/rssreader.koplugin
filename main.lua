@@ -104,13 +104,10 @@ function RSSReader:installHistoryExclusion()
 
     function ReadHistory:updateLastBookTime(no_flush)
         if suppressed_file then
-            local top = self.hist and self.hist[1]
-            if not top or top.file ~= suppressed_file then
-                suppressed_file = nil
-                return
-            end
+            -- Keep suppressing while an RSS article is the active file.
+            -- A non-RSS addItem clears suppressed_file.
+            return
         end
-        suppressed_file = nil
         if orig_updateLastBookTime then
             return orig_updateLastBookTime(self, no_flush)
         end
