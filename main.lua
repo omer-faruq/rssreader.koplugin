@@ -53,9 +53,67 @@ function RSSReader:init()
     self.root_reopen = nil
     self._preserve_feed_state = false
     self.state_file = DataStorage:getSettingsDir() .. "/rssreader_state.json"
+    self:installHistoryExclusion()
     self:onDispatcherRegisterActions()
     self.ui.menu:registerToMainMenu(self)
     self:addLinkDialogButtons()
+end
+
+-- Optionally keep RSS article files out of KOReader's reading history ("Recent").
+-- This only affects files opened from this plugin's cache/offline directories.
+function RSSReader:installHistoryExclusion()
+    local config = self.accounts and self.accounts.config
+    if not config or not config.features or config.features.exclude_rss_articles_from_history ~= true then
+        return
+    end
+    local ok, ReadHistory = pcall(require, "readhistory")
+    if not ok or not ReadHistory or ReadHistory._rssreader_history_hooked then
+        return
+    end
+
+    local data_dir = (DataStorage:getDataDir() or ""):gsub("\\", "/")
+    if data_dir == "" then
+        return
+    end
+    local cache_dir = data_dir .. "/cache/rssreader/"
+    local offline_dir = data_dir .. "/rssreader_offline/"
+
+    local function is_rss_path(file)
+        if type(file) ~= "string" or file == "" then
+            return false
+        end
+        local normalized = file:gsub("\\", "/")
+        return normalized:find(cache_dir, 1, true) == 1
+            or normalized:find(offline_dir, 1, true) == 1
+    end
+
+    local orig_addItem = ReadHistory.addItem
+    local orig_updateLastBookTime = ReadHistory.updateLastBookTime
+    local suppressed_file
+
+    function ReadHistory:addItem(file, ts, no_flush)
+        if is_rss_path(file) then
+            suppressed_file = file
+            return
+        end
+        suppressed_file = nil
+        if orig_addItem then
+            return orig_addItem(self, file, ts, no_flush)
+        end
+    end
+
+    function ReadHistory:updateLastBookTime(no_flush)
+        if suppressed_file then
+            -- Keep suppressing while an RSS article is the active file.
+            -- A non-RSS addItem clears suppressed_file.
+            return
+        end
+        if orig_updateLastBookTime then
+            return orig_updateLastBookTime(self, no_flush)
+        end
+    end
+
+    ReadHistory._rssreader_history_hooked = true
 end
 
 function RSSReader:getStateFilePath()
